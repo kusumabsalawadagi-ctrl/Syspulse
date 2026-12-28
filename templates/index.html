@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SysPulse – System Failure Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── CSS Variables ─────────────────────────────── */
+  :root {
+    --bg:        #0a0e1a;
+    --surface:   #111827;
+    --border:    #1e2d40;
+    --accent:    #00d4ff;
+    --accent2:   #7c3aed;
+    --danger:    #ef4444;
+    --warn:      #f59e0b;
+    --safe:      #10b981;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --mono:      "Space Mono", monospace;
+    --sans:      "DM Sans", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,212,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 80% 80%,  rgba(124,58,237,0.07) 0%, transparent 60%);
+  }
+
+  /* ── Header ─────────────────────────────────────── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,14,26,0.85);
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .logo-text { font-family: var(--mono); font-size: 1.2rem; color: var(--accent); }
+  .logo-sub  { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .header-badge {
+    margin-left: auto;
+    font-family: var(--mono); font-size: 0.7rem;
+    background: rgba(0,212,255,0.1); color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 0.3rem 0.75rem; border-radius: 20px;
+  }
+
+  /* ── Main Layout ─────────────────────────────────── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media(max-width: 768px) { main { grid-template-columns: 1fr; } }
+
+  /* ── Cards ───────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.4rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  /* ── Form ────────────────────────────────────────── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .field input {
+    width: 100%;
+    background: #0d1525;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    padding: 0.6rem 0.85rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+  }
+  .field .hint {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  .btn-predict {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.85rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-predict:hover  { opacity: 0.88; transform: translateY(-1px); }
+  .btn-predict:active { transform: translateY(0); }
+
+  /* ── Results ─────────────────────────────────────── */
+  .result-section { display: flex; flex-direction: column; gap: 1.4rem; }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 50px;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    width: 100%;
+    justify-content: center;
+  }
+  .status-badge.failure  { background: rgba(239,68,68,0.15);  color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .status-badge.healthy  { background: rgba(16,185,129,0.12); color: var(--safe);   border: 1px solid rgba(16,185,129,0.3); }
+  .status-badge.caution  { background: rgba(245,158,11,0.12); color: var(--warn);   border: 1px solid rgba(245,158,11,0.3); }
+
+  /* Health meter */
+  .health-meter-wrap { }
+  .health-meter-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--muted); margin-bottom: 0.5rem;
+  }
+  .health-score-num {
+    font-family: var(--mono); font-size: 1.5rem; font-weight: 700;
+  }
+  .meter-track {
+    background: #1a2332;
+    border-radius: 999px; height: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .meter-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 1s ease;
+  }
+
+  /* Prob row */
+  .prob-row {
+    display: flex; align-items: center; gap: 0.8rem;
+    font-size: 0.82rem;
+  }
+  .prob-label { color: var(--muted); min-width: 110px; }
+  .prob-bar-track {
+    flex: 1; background: #1a2332; border-radius: 999px; height: 8px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .prob-bar-fill { height: 100%; border-radius: 999px; }
+  .prob-val { font-family: var(--mono); font-size: 0.82rem; min-width: 44px; text-align: right; }
+
+  /* Anomalies */
+  .anomaly-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .anomaly-list li {
+    background: rgba(245,158,11,0.07);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.82rem;
+    color: var(--warn);
+  }
+  .no-anomaly {
+    font-size: 0.82rem; color: var(--safe);
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+  }
+
+  /* Recommendation */
+  .rec-box {
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    border: 1px solid var(--border);
+    background: #0d1525;
+  }
+
+  /* Graphs */
+  .graphs-section {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  .graph-card img {
+    width: 100%; border-radius: 10px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .graph-card .graph-title {
+    font-family: var(--mono); font-size: 0.72rem;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 0.5rem;
+  }
+
+  /* Welcome placeholder */
+  .welcome {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.8rem; padding: 3rem 1rem; text-align: center;
+    color: var(--muted);
+  }
+  .welcome .icon { font-size: 3rem; }
+  .welcome h3 { font-size: 1rem; color: var(--text); }
+  .welcome p  { font-size: 0.82rem; max-width: 220px; line-height: 1.6; }
+
+  /* Metrics summary table */
+  .metrics-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.5rem; }
+  .metrics-table td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--border); }
+  .metrics-table td:first-child { color: var(--muted); }
+  .metrics-table td:last-child  { font-family: var(--mono); text-align: right; }
+
+  /* Divider label */
+  .section-divider {
+    grid-column: 1/-1;
+    display: flex; align-items: center; gap: 1rem;
+    color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .section-divider::before, .section-divider::after {
+    content:""; flex:1; height:1px; background: var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────── -->
+<header>
+  <div class="logo-icon">⚡</div>
+  <div>
+    <div class="logo-text">SysPulse</div>
+    <div class="logo-sub">Early Failure Prediction · ML-Powered</div>
+  </div>
+  <div class="header-badge">Random Forest v1.0</div>
+</header>
+
+<!-- ── MAIN GRID ────────────────────────────────────────── -->
+<main>
+
+  <!-- ── INPUT FORM ──────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">📡 System Metrics Input</div>
+
+    <form method="POST" action="/">
+      <div class="input-grid">
+
+        <div class="field">
+          <label>CPU Usage (%)</label>
+          <input type="number" name="cpu_usage" min="0" max="100" step="0.1"
+                 value="{{ result.features.cpu_usage if result and result.features else 50 }}" required>
+          <div class="hint">Safe range: 0–80%</div>
+        </div>
+
+        <div class="field">
+          <label>Memory Usage (%)</label>
+          <input type="number" name="memory_usage" min="0" max="100" step="0.1"
+                 value="{{ result.features.memory_usage if result and result.features else 50 }}" required>
+          <div class="hint">Safe range: 0–80%</div>
+        </div>
+
+        <div class="field">
+          <label>Temperature (°C)</label>
+          <input type="number" name="temperature" min="0" max="120" step="0.1"
+                 value="{{ result.features.temperature if result and result.features else 55 }}" required>
+          <div class="hint">Safe range: 30–80°C</div>
+        </div>
+
+        <div class="field">
+          <label>Disk I/O (%)</label>
+          <input type="number" name="disk_io" min="0" max="100" step="0.1"
+                 value="{{ result.features.disk_io if result and result.features else 30 }}" required>
+          <div class="hint">Safe range: 0–75%</div>
+        </div>
+
+        <div class="field">
+          <label>Network Usage (%)</label>
+          <input type="number" name="network_usage" min="0" max="100" step="0.1"
+                 value="{{ result.features.network_usage if result and result.features else 40 }}" required>
+          <div class="hint">Safe range: 0–80%</div>
+        </div>
+
+        <div class="field">
+          <label>Error Rate (errors/min)</label>
+          <input type="number" name="error_rate" min="0" max="50" step="0.1"
+                 value="{{ result.features.error_rate if result and result.features else 1 }}" required>
+          <div class="hint">Safe range: 0–5</div>
+        </div>
+
+        <div class="field" style="grid-column: 1/-1;">
+          <label>Uptime (hours)</label>
+          <input type="number" name="uptime_hours" min="0" max="9999" step="1"
+                 value="{{ result.features.uptime_hours if result and result.features else 500 }}" required>
+          <div class="hint">Higher is better. Low uptime may indicate instability.</div>
+        </div>
+
+      </div>
+      <button type="submit" class="btn-predict">▶ RUN PREDICTION</button>
+    </form>
+  </div>
+
+  <!-- ── RESULTS PANEL ────────────────────────────────────── -->
+  <div class="result-section">
+
+    {% if result and not result.error %}
+
+      <!-- Status badge -->
+      {% set hs = result.health_score %}
+      {% if result.prediction == 1 %}
+        <div class="status-badge failure">⚠ {{ result.prediction_label }}</div>
+      {% elif hs < 60 %}
+        <div class="status-badge caution">⚡ {{ result.prediction_label }}</div>
+      {% else %}
+        <div class="status-badge healthy">✓ {{ result.prediction_label }}</div>
+      {% endif %}
+
+      <!-- Health Score Meter -->
+      <div class="card">
+        <div class="card-title">💚 System Health Score</div>
+        <div class="health-meter-label">
+          <span>Critical</span>
+          <span class="health-score-num"
+                style="color:
+                  {% if hs >= 75 %}var(--safe)
+                  {% elif hs >= 50 %}var(--warn)
+                  {% else %}var(--danger){% endif %}">
+            {{ hs }}%
+          </span>
+          <span>Healthy</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" style="
+            width: {{ hs }}%;
+            background: linear-gradient(90deg,
+              {% if hs >= 75 %}#10b981, #34d399
+              {% elif hs >= 50 %}#f59e0b, #fbbf24
+              {% else %}#ef4444, #f87171{% endif %});
+          "></div>
+        </div>
+      </div>
+
+      <!-- Failure Probability -->
+      <div class="card">
+        <div class="card-title">📊 Failure Probability</div>
+        <div class="prob-row">
+          <span class="prob-label">Failure Risk</span>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill"
+                 style="width:{{result.failure_prob}}%;
+                        background:{% if result.failure_prob > 60 %}var(--danger)
+                                   {% elif result.failure_prob > 35 %}var(--warn)
+                                   {% else %}var(--safe){% endif %};">
+            </div>
+          </div>
+          <span class="prob-val"
+                style="color:{% if result.failure_prob > 60 %}var(--danger)
+                             {% elif result.failure_prob > 35 %}var(--warn)
+                             {% else %}var(--safe){% endif %}">
+            {{ result.failure_prob }}%
+          </span>
+        </div>
+        <div class="prob-row" style="margin-top:0.6rem;">
+          <span class="prob-label">Normal Operation</span>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill"
+                 style="width:{{ 100 - result.failure_prob }}%; background: var(--safe);"></div>
+          </div>
+          <span class="prob-val" style="color:var(--safe)">{{ 100 - result.failure_prob }}%</span>
+        </div>
+      </div>
+
+      <!-- Anomaly Detection -->
+      <div class="card">
+        <div class="card-title">🔍 Anomaly Detection</div>
+        {% if result.anomalies %}
+          <ul class="anomaly-list">
+            {% for a in result.anomalies %}<li>{{ a }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <div class="no-anomaly">✅ No threshold anomalies detected</div>
+        {% endif %}
+      </div>
+
+      <!-- Maintenance Recommendation -->
+      <div class="card">
+        <div class="card-title">🔧 Maintenance Recommendation</div>
+        <div class="rec-box">{{ result.recommendation }}</div>
+      </div>
+
+      <!-- Input summary -->
+      <div class="card">
+        <div class="card-title">📋 Submitted Metrics</div>
+        <table class="metrics-table">
+          {% for k,v in result.features.items() %}
+          <tr><td>{{ k.replace('_', ' ').title() }}</td><td>{{ v }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+
+    {% elif result and result.error %}
+      <div class="card">
+        <div style="color:var(--danger)">❌ Error: {{ result.error }}</div>
+      </div>
+
+    {% else %}
+      <!-- Placeholder before first prediction -->
+      <div class="card" style="height:100%;">
+        <div class="welcome">
+          <div class="icon">🖥</div>
+          <h3>Awaiting System Data</h3>
+          <p>Enter your system's metrics on the left and click <strong>Run Prediction</strong> to assess its health.</p>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+
+  <!-- ── GRAPHS SECTION ────────────────────────────────────── -->
+  <div class="section-divider">Model Analytics</div>
+
+  <div class="graphs-section">
+    <div class="card graph-card">
+      <div class="graph-title">Confusion Matrix</div>
+      <img src="/static/graphs/confusion_matrix.png" alt="Confusion Matrix">
+    </div>
+    <div class="card graph-card">
+      <div class="graph-title">Feature Importance</div>
+      <img src="/static/graphs/feature_importance.png" alt="Feature Importance">
+    </div>
+    <div class="card graph-card">
+      <div class="graph-title">ROC Curve</div>
+      <img src="/static/graphs/roc_curve.png" alt="ROC Curve">
+    </div>
+    <div class="card graph-card">
+      <div class="graph-title">Correlation Heatmap</div>
+      <img src="/static/graphs/correlation_heatmap.png" alt="Correlation">
+    </div>
+    <div class="card graph-card" style="grid-column: 1/-1;">
+      <div class="graph-title">Feature Distributions by Class</div>
+      <img src="/static/graphs/feature_distributions.png" alt="Distributions">
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>
