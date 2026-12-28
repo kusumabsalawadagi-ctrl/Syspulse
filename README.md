@@ -1,141 +1,269 @@
-# ⚡ SysPulse – Early Failure Prediction in Systems Using Machine Learning
+SysPulse – Early Failure Prediction in Systems Using ML
 
-A beginner-friendly college mini-project that uses a **Random Forest Classifier**
-to predict whether a system is about to fail based on real-time system metrics.
+An intelligent predictive maintenance system that leverages Machine Learning to identify potential system failures, detect abnormal operating conditions, and assess system health before critical breakdowns occur.
 
----
-
-## 📁 Project Structure
-
-```
-project/
-├── generate_dataset.py     ← Creates synthetic dataset (dataset.csv)
-├── train_model.py          ← Cleans data, trains & evaluates model, saves graphs
-├── predict.py              ← Standalone prediction with Health Score & recommendations
-├── app.py                  ← Flask web application
-├── dataset.csv             ← Generated after running generate_dataset.py
-├── models/
-│   ├── rf_model.pkl        ← Saved Random Forest model
-│   └── scaler.pkl          ← Saved feature scaler
-├── static/
-│   └── graphs/             ← Saved visualization graphs
-│       ├── confusion_matrix.png
-│       ├── feature_importance.png
-│       ├── roc_curve.png
-│       ├── feature_distributions.png
-│       └── correlation_heatmap.png
-└── templates/
-    └── index.html          ← Flask HTML template
-```
+"Python" (https://img.shields.io/badge/Python-3.x-blue)
+"Flask" (https://img.shields.io/badge/Flask-Web%20Framework-green)
+"Scikit-learn" (https://img.shields.io/badge/Scikit--learn-Machine%20Learning-orange)
+"Random Forest" (https://img.shields.io/badge/Algorithm-Random%20Forest-purple)
 
 ---
 
-## 🚀 How to Run the Project (Step-by-Step)
+1. Project Overview
 
-### Step 1 – Install dependencies
+Unexpected system failures can result in operational downtime, increased maintenance costs, reduced productivity, and equipment damage. Traditional reactive maintenance approaches often identify problems only after a failure has occurred.
 
-```bash
-pip install pandas numpy scikit-learn matplotlib seaborn flask joblib
-```
+SysPulse addresses this challenge by combining Machine Learning-based failure prediction with rule-based anomaly detection and system health assessment.
 
-### Step 2 – Generate the dataset
-
-```bash
-python generate_dataset.py
-```
-✅ Creates `dataset.csv` with 2000 rows of simulated system metrics.
-
-### Step 3 – Train the model
-
-```bash
-python train_model.py
-```
-✅ Trains the Random Forest classifier, prints accuracy, saves model + 5 graphs.
-
-### Step 4 – Test predictions from command line
-
-```bash
-python predict.py
-```
-✅ Shows predictions for a healthy and a failing system.
-
-### Step 5 – Launch the web app
-
-```bash
-python app.py
-```
-Then open your browser at: **http://127.0.0.1:5000**
+The application analyzes operating parameters, estimates failure probability, identifies abnormal conditions, and generates actionable maintenance recommendations through an interactive Flask-based dashboard.
 
 ---
 
-## 📊 Features
+2. Problem Statement
 
-| Feature           | Description                          | Safe Range   |
-|-------------------|--------------------------------------|--------------|
-| cpu_usage         | CPU utilization (%)                  | 0 – 80 %     |
-| memory_usage      | RAM utilization (%)                  | 0 – 80 %     |
-| temperature       | CPU/System temperature (°C)          | 30 – 80 °C   |
-| disk_io           | Disk read/write load (%)             | 0 – 75 %     |
-| network_usage     | Network bandwidth usage (%)          | 0 – 80 %     |
-| error_rate        | Errors per minute                    | 0 – 5        |
-| uptime_hours      | Hours since last reboot              | > 200 hrs    |
+Conventional monitoring systems primarily focus on detecting failures after they occur. However, industries require intelligent systems capable of identifying potential failures at an early stage.
 
----
+The objective of SysPulse is to develop a predictive maintenance solution that:
 
-## 🧠 How It Works
-
-1. **Data Generation** – Synthetic data simulates real server telemetry.
-2. **Preprocessing** – Missing values filled with median; features scaled.
-3. **Model** – Random Forest with 100 trees, balanced class weights.
-4. **Health Score** – Rule-based score (0–100%) from safe-range deviations.
-5. **Anomaly Detection** – Threshold checks independent of the ML model.
-6. **Recommendations** – CRITICAL / WARNING / CAUTION / HEALTHY tiers.
+- Identifies potential system failures before critical breakdowns.
+- Analyzes operating parameters using Machine Learning.
+- Detects abnormal operating conditions.
+- Quantifies overall system health.
+- Provides actionable maintenance recommendations.
+- Reduces unexpected downtime through proactive monitoring.
 
 ---
 
-## 🧪 Sample Input & Expected Output
+3. Key Features
 
-### Healthy System
-```
-cpu_usage=42, memory_usage=48, temperature=55,
-disk_io=30, network_usage=38, error_rate=1.2, uptime_hours=720
-```
-```
-Prediction   : ✅ No Failure
-Failure Prob : 0.0%
-Health Score : 100.0%
-Anomalies    : None
-Advice       : 🟢 HEALTHY – Continue regular monitoring.
-```
+Machine Learning-Based Failure Prediction
 
-### Failing System
-```
-cpu_usage=94, memory_usage=91, temperature=92,
-disk_io=87, network_usage=88, error_rate=9.5, uptime_hours=85
-```
-```
-Prediction   : ⚠️ Failure Likely
+Utilizes a Random Forest classification model to analyze operating parameters and predict whether a system is likely to experience failure.
+
+Failure Probability Estimation
+
+Generates a probability score indicating the predicted likelihood of failure, enabling users to prioritize maintenance activities.
+
+System Health Score
+
+Calculates a rule-based health score ranging from 0% to 100% based on operating conditions and predefined safety thresholds.
+
+Anomaly Detection
+
+Identifies abnormal parameter values using threshold-based validation, independently of the Machine Learning prediction.
+
+Intelligent Maintenance Recommendations
+
+Provides maintenance advice based on predicted failure risk, system health, and detected anomalies.
+
+Interactive Web Dashboard
+
+Offers a user-friendly interface for entering operating parameters and viewing prediction results, health scores, anomalies, and maintenance recommendations.
+
+---
+
+4. System Architecture
+
+flowchart TD
+    A[System Operating Parameters] --> B[Data Preprocessing]
+    B --> C[Feature Scaling]
+    C --> D[Random Forest Classifier]
+    D --> E[Failure Prediction]
+    D --> F[Failure Probability]
+
+    A --> G[Threshold-Based Anomaly Detection]
+    A --> H[System Health Score Calculation]
+
+    E --> I[Decision and Recommendation Engine]
+    F --> I
+    G --> I
+    H --> I
+
+    I --> J[Flask Web Application]
+    J --> K[Interactive User Dashboard]
+
+---
+
+5. Technology Stack
+
+Technology| Purpose
+Python| Core application development
+Flask| Backend web framework
+Scikit-learn| Machine Learning implementation
+Pandas| Data manipulation and analysis
+NumPy| Numerical computations
+Random Forest| Failure classification
+StandardScaler| Feature preprocessing
+HTML| Web interface
+CSS| Dashboard styling
+
+---
+
+6. Machine Learning Workflow
+
+The predictive model follows a structured Machine Learning pipeline:
+
+1. Data Collection – Load historical operating data.
+2. Data Preprocessing – Prepare relevant input features.
+3. Feature Scaling – Standardize numerical input parameters.
+4. Model Training – Train a Random Forest classification model.
+5. Class Imbalance Handling – Use balanced class weights to improve minority-class representation.
+6. Model Evaluation – Evaluate predictive performance using appropriate classification metrics.
+7. Inference – Predict failure probability for new operating conditions.
+8. Recommendation Generation – Combine predictions, health scores, and anomaly alerts to generate maintenance advice.
+
+Why Random Forest?
+
+Random Forest was selected because of its:
+
+- Ability to capture nonlinear relationships.
+- Robustness to noisy data and outliers.
+- Support for feature importance analysis.
+- Ability to model complex interactions between operating parameters.
+- Support for class-weight adjustment.
+
+---
+
+7. System Health Assessment
+
+SysPulse incorporates a rule-based health scoring mechanism that operates independently of the Machine Learning model.
+
+The system evaluates operating parameters against predefined safe thresholds and generates a health score between 0% and 100%.
+
+Health Score| System Condition
+80–100%| Healthy
+60–79%| Moderate risk
+40–59%| High risk
+0–39%| Critical
+
+Illustrative health-score interpretation. Actual ranges depend on the configured implementation.
+
+This hybrid approach combines data-driven prediction with interpretable rule-based monitoring.
+
+---
+
+8. Anomaly Detection
+
+Unlike the failure classification model, anomaly detection uses predefined operating thresholds to identify potentially unsafe conditions.
+
+Examples include:
+
+- Abnormally high temperature.
+- Excessive CPU utilization.
+- Critical memory utilization.
+- Operating parameters outside safe limits.
+
+This mechanism provides additional transparency by identifying specific conditions responsible for warnings.
+
+---
+
+9. Sample Prediction Output
+
+Prediction   : Failure Likely
 Failure Prob : 100.0%
 Health Score : 51.7%
-Anomalies    : CPU critical, Memory critical, Temperature critical, ...
-Advice       : 🔴 CRITICAL – Immediate maintenance required!
-```
+Anomalies    : CPU critical, Memory critical,
+               Temperature critical, ...
+Advice       : CRITICAL - Immediate maintenance required!
+
+The above represents a sample inference result generated by the application. Failure probability represents the model's estimated probability for the given input, not overall model accuracy.
 
 ---
 
-## 🎓 Viva Questions & Answers
+10. Installation and Execution
 
-**Q: Why Random Forest?**
-A: It handles non-linear data, is robust to outliers, gives feature importances, and doesn't need much tuning.
+Prerequisites
 
-**Q: What is the Health Score?**
-A: A rule-based 0–100% score computed from how far each metric deviates from its safe threshold. Independent of the ML model.
+- Python 3.x
+- pip
+- Git
 
-**Q: What is anomaly detection here?**
-A: Threshold-based checks — if any metric exceeds its safe limit, a warning is raised. This is separate from the ML prediction.
+Clone the repository
 
-**Q: Why StandardScaler?**
-A: Random Forest doesn't strictly need scaling, but it helps the scaler be reusable when deploying with other models later.
+git clone https://github.com/kusumabsalawadagi-ctrl/Syspulse.git
 
-**Q: How is class imbalance handled?**
-A: With `class_weight='balanced'` in RandomForestClassifier, which increases the weight of the minority class (failures).
+Navigate to the project directory
+
+cd Syspulse
+
+Create a virtual environment
+
+python -m venv venv
+
+Activate the virtual environment
+
+Windows:
+
+venv\Scripts\activate
+
+Linux / macOS:
+
+source venv/bin/activate
+
+Install dependencies
+
+pip install -r requirements.txt
+
+Run the application
+
+python app.py
+
+Open the local address displayed in the terminal, typically:
+
+http://127.0.0.1:5000/
+
+---
+
+11. Applications
+
+SysPulse demonstrates concepts applicable to:
+
+- Industrial equipment monitoring.
+- Predictive maintenance systems.
+- Manufacturing operations.
+- Infrastructure monitoring.
+- System health assessment.
+- Operational risk management.
+
+---
+
+12. Future Enhancements
+
+- Real-time sensor data integration.
+- Historical system health visualization.
+- Automated email and alert notifications.
+- Explainable AI-based failure analysis.
+- Cloud-based deployment.
+- Time-series-based remaining useful life estimation.
+- Integration with industrial IoT platforms.
+- Advanced model comparison and optimization.
+
+---
+
+13. Key Learning Outcomes
+
+Through the development of SysPulse, the project demonstrates:
+
+- End-to-end Machine Learning pipeline development.
+- Classification-based predictive modeling.
+- Handling imbalanced datasets.
+- Integration of Machine Learning models with Flask.
+- Rule-based anomaly detection.
+- System health assessment.
+- Translating technical predictions into actionable recommendations.
+
+---
+
+14. Project Context
+
+Project: SysPulse – Early Failure Prediction in Systems Using ML
+
+Category: Machine Learning | Predictive Maintenance | Web Development
+
+Academic Level: Mini Project
+
+---
+
+Conclusion
+
+SysPulse demonstrates how Machine Learning and rule-based monitoring can be integrated into an intelligent predictive maintenance application. By combining failure prediction, anomaly detection, and health assessment, the system provides an interpretable approach to proactive maintenance and operational risk reduction.
